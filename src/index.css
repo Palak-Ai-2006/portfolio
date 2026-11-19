@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --hud: 0 229 255;
+  --hud-dim: 10 122 138;
+  --bg: #070709;
+  --bg-2: #0d0d11;
+  --ink: #ececec;
+  --ink-dim: rgba(236, 236, 236, 0.65);
+  --muted: #6b6b70;
+  --line: #1c1c20;
+  --rim: #3af2ff;
+  color-scheme: dark;
+}
+
+html, body, #root {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+canvas {
+  touch-action: none;
+}
+
+/* Subtle cyber-blue dot-grid, sits behind everything */
+.dot-grid {
+  background-image: radial-gradient(rgba(0, 229, 255, 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Horizontal scan-lines overlay */
+.scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02) 0,
+    rgba(255, 255, 255, 0.02) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Dithered halftone overlay — used in Core Expertise */
+.halftone-overlay {
+  background-image: radial-gradient(#070709 0.9px, transparent 1.3px);
+  background-size: 4px 4px;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+
+/* Diagonal caution-stripe band */
+.caution-stripes {
+  background: repeating-linear-gradient(135deg, #00e5ff 0 32px, transparent 32px 72px);
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+/* Wordmark that sits BEHIND the robot in the hero. Cyber-blue stroke outline. */
+.wordmark-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(var(--hud));
+  text-shadow: 0 0 20px rgba(0, 229, 255, 0.25);
+}
+
+/* Vertical rotated text on the sides */
+.vert-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 0.3em;
+}
+
+/* Scrollbar — match the dark theme */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #0a0a0d; }
+::-webkit-scrollbar-thumb { background: #1f1f24; }
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--hud-dim)); }
+
+/* Text shadow for name wordmark over robot — keeps legibility */
+.text-shadow-ink {
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.9), 0 0 40px rgba(0, 0, 0, 0.7);
+}
+
+/* Subtle pulse used by HUD elements */
+@keyframes hud-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.hud-pulse { animation: hud-pulse 2.4s ease-in-out infinite; }
+
+/* Scroll-hint bob */
+@keyframes bob {
+  0%, 100% { transform: translateY(0); opacity: 0.6; }
+  50% { transform: translateY(2px); opacity: 1; }
+}
+.animate-bob { animation: bob 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-pulse, .animate-bob { animation: none; }
+  html { scroll-behavior: auto; }
+}

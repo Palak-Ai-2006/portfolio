@@ -1,0 +1,17 @@
+node_modules
+dist
+.DS_Store
+*.log
+.env
+.env.local
+.vite
+.vercel
+
+# Unused model backups (only humanoid.draco.glb is referenced by the app)
+public/models/humanoid.glb
+public/models/humanoid.rodin.glb.bak
+
+# Raw source clips (each ~200 MB — over GitHub's 100 MB per-file limit).
+# Compressed versions go in public/clips/ (lowercase) when they're ready.
+public/Clips
+
