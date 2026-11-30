@@ -1,5 +1,10 @@
 import { Link, useParams } from 'react-router-dom';
-import { findModule, modulesByKind, type ModuleKind } from '../content/modules';
+import {
+  findModule,
+  modulesByKind,
+  type ModuleClip,
+  type ModuleKind,
+} from '../content/modules';
 import PageChrome from './PageChrome';
 
 const KIND_LABEL: Record<ModuleKind, string> = {
@@ -81,7 +86,7 @@ export default function ModulePage() {
           {mod.hook}
         </p>
 
-        {/* Video — YouTube embed takes priority, falls back to local clip */}
+        {/* Video — YouTube embed takes priority, then multi-clip list, then single local clip */}
         {mod.youtubeId ? (
           <div className="mb-10 overflow-hidden border border-ink/15">
             <iframe
@@ -94,16 +99,14 @@ export default function ModulePage() {
               allowFullScreen
             />
           </div>
+        ) : mod.clips && mod.clips.length > 0 ? (
+          <ClipsSection clips={mod.clips} accent={mod.accent} />
         ) : mod.clip ? (
-          <div className="mb-10 overflow-hidden border border-ink/15">
-            <video
-              className="aspect-video w-full object-cover"
-              src={mod.clip}
+          <div className="mb-10">
+            <ClipFrame
+              clip={{ src: mod.clip, poster: mod.clipPoster }}
+              accent={mod.accent}
               autoPlay
-              muted
-              loop
-              playsInline
-              poster={mod.clipPoster}
             />
           </div>
         ) : null}
@@ -234,6 +237,81 @@ export default function ModulePage() {
         </div>
       </article>
     </PageChrome>
+  );
+}
+
+function ClipsSection({
+  clips,
+  accent,
+}: {
+  clips: ModuleClip[];
+  accent: string;
+}) {
+  const landscape = clips.filter((c) => c.aspect !== 'portrait');
+  const portrait = clips.filter((c) => c.aspect === 'portrait');
+
+  return (
+    <div className="mb-10 space-y-4">
+      {landscape.map((clip, i) => (
+        <ClipFrame
+          key={clip.src}
+          clip={clip}
+          accent={accent}
+          autoPlay={i === 0}
+        />
+      ))}
+      {portrait.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {portrait.map((clip, i) => (
+            <ClipFrame
+              key={clip.src}
+              clip={clip}
+              accent={accent}
+              autoPlay={landscape.length === 0 && i === 0}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ClipFrame({
+  clip,
+  accent,
+  autoPlay = false,
+}: {
+  clip: ModuleClip;
+  accent: string;
+  autoPlay?: boolean;
+}) {
+  const isPortrait = clip.aspect === 'portrait';
+  return (
+    <figure className="overflow-hidden border border-ink/15 bg-bg">
+      {clip.label && (
+        <figcaption
+          className="border-b border-ink/10 px-3 py-2 font-mono text-[10px] tracking-[0.25em]"
+          style={{ color: accent }}
+        >
+          {clip.label}
+        </figcaption>
+      )}
+      <video
+        className={
+          isPortrait
+            ? 'aspect-[9/16] max-h-[480px] w-full bg-bg object-contain'
+            : 'aspect-video w-full bg-bg object-cover'
+        }
+        src={clip.src}
+        autoPlay={autoPlay}
+        controls
+        muted
+        loop
+        playsInline
+        preload={autoPlay ? 'auto' : 'metadata'}
+        poster={clip.poster}
+      />
+    </figure>
   );
 }
 

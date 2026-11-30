@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { motion, useTransform, useMotionTemplate } from 'framer-motion';
 import { useScrollProgress } from '../state/useScrollState';
 import CoreExpertise from './CoreExpertise';
@@ -177,7 +177,34 @@ function GridBlock({
  *   0.345 – 0.415   Video FULLY visible — the long hold
  *   0.415 – 0.450   Video fades and pixels fly out
  */
+const ME497_CLIPS = [
+  {
+    id: 'sorter',
+    shortLabel: '01 / SORTER',
+    caption: 'ME 497 · COLOR-SORTING CONVEYOR · 2026',
+    src: '/videos/me497/sorting-conveyor.mp4',
+    portrait: false,
+  },
+  {
+    id: 'cobot',
+    shortLabel: '02 / COBOT',
+    caption: 'ME 497 · UR ROBOTIC ARM · 2026',
+    src: '/videos/me497/robotic-arm.mp4',
+    portrait: true,
+  },
+  {
+    id: 'station',
+    shortLabel: '03 / STATION',
+    caption: 'ME 497 · CONVEYOR TESTBED · 2026',
+    src: '/videos/me497/station-testbed.mp4',
+    portrait: true,
+  },
+] as const;
+
 function VideoPlaceholder() {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const activeClip = ME497_CLIPS[activeIdx];
+
   const particles = useMemo(() => {
     const colors = ['#ff3344', '#2fd47a', '#3377ff', '#ff33aa', '#00e5ff', '#38d4d4'];
     const arr: Array<{
@@ -210,7 +237,6 @@ function VideoPlaceholder() {
 
   return (
     <section
-      aria-hidden
       className="relative z-[50] h-[300vh] w-full"
       style={{ backgroundColor: '#00e5ff' }}
     >
@@ -227,35 +253,64 @@ function VideoPlaceholder() {
           <Particle key={i} {...p} />
         ))}
 
-        {/* Video — fades in once particles converge, out before they disperse.
-            Drop the real clip at public/clips/hero.mp4 (or change the src below). */}
+        {/* Video — fades in once particles converge, out before they disperse. */}
         <motion.div
           style={{ opacity: videoOp, scale: videoScale }}
-          className="relative aspect-video w-[62%] max-w-[800px] overflow-hidden border-2 border-bg"
+          className="relative w-[84%] max-w-[820px] md:w-[64%]"
         >
-          <video
-            className="absolute inset-0 h-full w-full object-cover"
-            src="/clips/hero.mp4"
-            autoPlay
-            muted
-            loop
-            playsInline
-            poster=""
-          />
-          {/* Halftone fallback shown through transparent areas while the clip loads */}
-          <div
-            className="absolute inset-0 -z-10"
-            style={{
-              backgroundColor: '#c2c2b8',
-              backgroundImage:
-                'radial-gradient(#070709 42%, transparent 44%), radial-gradient(#070709 30%, transparent 32%)',
-              backgroundSize: '5px 5px, 11px 11px',
-              backgroundPosition: '0 0, 2px 2px',
-              imageRendering: 'pixelated',
-            }}
-          />
-          <div className="absolute left-3 bottom-3 font-mono text-[9px] tracking-[0.3em] text-bg mix-blend-difference">
-            ME 497 · FACTORY LINE · 2026
+          <div className="relative aspect-video w-full overflow-hidden border-2 border-bg bg-bg">
+            <video
+              key={activeClip.src}
+              className={`absolute inset-0 h-full w-full ${
+                activeClip.portrait ? 'object-contain' : 'object-cover'
+              }`}
+              src={activeClip.src}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+            />
+            {/* Halftone fallback shown through transparent areas while the clip loads */}
+            <div
+              className="absolute inset-0 -z-10"
+              style={{
+                backgroundColor: '#c2c2b8',
+                backgroundImage:
+                  'radial-gradient(#070709 42%, transparent 44%), radial-gradient(#070709 30%, transparent 32%)',
+                backgroundSize: '5px 5px, 11px 11px',
+                backgroundPosition: '0 0, 2px 2px',
+                imageRendering: 'pixelated',
+              }}
+            />
+            <div className="pointer-events-none absolute left-3 bottom-3 bg-bg/75 px-2 py-0.5 font-mono text-[9px] tracking-[0.3em] text-hud">
+              {activeClip.caption}
+            </div>
+          </div>
+
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-1.5">
+              {ME497_CLIPS.map((c, idx) => {
+                const active = idx === activeIdx;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setActiveIdx(idx)}
+                    className={`border px-2.5 py-1 font-mono text-[10px] tracking-[0.22em] transition ${
+                      active
+                        ? 'border-bg bg-bg text-hud'
+                        : 'border-bg/60 bg-transparent text-bg hover:bg-bg/15'
+                    }`}
+                  >
+                    {c.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="font-mono text-[9px] tracking-[0.25em] text-bg/80">
+              {activeIdx + 1} / {ME497_CLIPS.length} CLIPS
+            </span>
           </div>
         </motion.div>
 

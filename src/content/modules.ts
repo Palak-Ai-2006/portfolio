@@ -16,6 +16,13 @@ export type ModuleKind =
   | 'projects'
   | 'writing';
 
+export interface ModuleClip {
+  src: string;
+  label?: string;
+  poster?: string;
+  aspect?: 'landscape' | 'portrait';
+}
+
 export interface Module {
   slug: string;
   kind: ModuleKind;
@@ -39,6 +46,8 @@ export interface Module {
   clip?: string;
   /** Optional poster image for the clip. */
   clipPoster?: string;
+  /** Optional collection of video clips for multi-clip modules. */
+  clips?: ModuleClip[];
   /** Optional YouTube video id (preferred over clip when both are set). */
   youtubeId?: string;
   /** Optional gallery of images (public paths). */
@@ -227,7 +236,24 @@ export const modules: Module[] = [
       'Hardware phase with color sensors and per-color threshold calibration',
     ],
     stack: 'CODESYS · ProtoTwin · color sensors · PLC hardware',
-    clip: '/clips/me497-line.mp4',
+    clip: '/videos/me497/sorting-conveyor.mp4',
+    clips: [
+      {
+        src: '/videos/me497/sorting-conveyor.mp4',
+        label: '01 · COLOR-SORTING CONVEYOR & PNEUMATIC EJECTORS',
+        aspect: 'landscape',
+      },
+      {
+        src: '/videos/me497/robotic-arm.mp4',
+        label: '02 · UR ROBOTIC ARM PICK & PLACE',
+        aspect: 'portrait',
+      },
+      {
+        src: '/videos/me497/station-testbed.mp4',
+        label: '03 · CONVEYOR & SENSOR TESTBED',
+        aspect: 'portrait',
+      },
+    ],
   },
   {
     slug: 'proj-argus',

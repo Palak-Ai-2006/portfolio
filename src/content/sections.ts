@@ -261,7 +261,7 @@ export const sections: Section[] = [
             "Includes the sorting station's hardware phase with real color sensors — noisy, requiring per-color threshold calibration on the bench",
           ],
           stack: 'CODESYS (ladder logic), ProtoTwin, color sensors, PLC hardware',
-          clip: '/clips/me497-line.mp4',
+          clip: '/videos/me497/sorting-conveyor.mp4',
         },
         {
           slug: 'proj-argus',
