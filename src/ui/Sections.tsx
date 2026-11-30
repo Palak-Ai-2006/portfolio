@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { motion, useTransform, useMotionTemplate } from 'framer-motion';
 import { useScrollProgress } from '../state/useScrollState';
 import CoreExpertise from './CoreExpertise';
@@ -202,8 +202,22 @@ const ME497_CLIPS = [
 ] as const;
 
 function VideoPlaceholder() {
-  const [activeIdx, setActiveIdx] = useState(0);
+  // Pick a random starting clip; on each `ended` event jump to a different one.
+  const [activeIdx, setActiveIdx] = useState(
+    () => Math.floor(Math.random() * ME497_CLIPS.length),
+  );
+  const videoRef = useRef<HTMLVideoElement>(null);
   const activeClip = ME497_CLIPS[activeIdx];
+
+  const advanceClip = useCallback(() => {
+    setActiveIdx((prev) => {
+      let next: number;
+      do {
+        next = Math.floor(Math.random() * ME497_CLIPS.length);
+      } while (next === prev && ME497_CLIPS.length > 1);
+      return next;
+    });
+  }, []);
 
   const particles = useMemo(() => {
     const colors = ['#ff3344', '#2fd47a', '#3377ff', '#ff33aa', '#00e5ff', '#38d4d4'];
@@ -218,7 +232,6 @@ function VideoPlaceholder() {
       arr.push({
         farX: 50 + Math.cos(angle) * distX,
         farY: 50 + Math.sin(angle) * distY,
-        // Converge to roughly the video rect (~40–60% x, ~42–58% y)
         nearX: 40 + Math.random() * 20,
         nearY: 42 + Math.random() * 16,
         color: colors[i % colors.length],
@@ -229,9 +242,6 @@ function VideoPlaceholder() {
   }, []);
 
   const progress = useScrollProgress();
-  // Video appears only AFTER the user has scrolled into the section and the
-  // particles have converged. Fully visible 0.345 → 0.415 (long hold), then
-  // fades back out before the pixels disperse.
   const videoOp = useTransform(progress, [0.340, 0.350, 0.410, 0.420], [0, 1, 1, 0]);
   const videoScale = useTransform(progress, [0.340, 0.350], [0.94, 1]);
 
@@ -240,8 +250,6 @@ function VideoPlaceholder() {
       className="relative z-[50] h-[300vh] w-full"
       style={{ backgroundColor: '#00e5ff' }}
     >
-      {/* Sticky viewport: pins the particles + video rect in the middle of the
-          viewport while the 300vh section scrolls past. */}
       <div className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden">
         {/* Vertical left-edge text */}
         <div className="vert-text absolute left-8 top-1/2 -translate-y-1/2 font-display text-5xl font-black tracking-tight text-bg opacity-70 md:text-7xl">
@@ -253,64 +261,39 @@ function VideoPlaceholder() {
           <Particle key={i} {...p} />
         ))}
 
-        {/* Video — fades in once particles converge, out before they disperse. */}
+        {/* Video — fades in once particles converge, out before they disperse.
+            Auto-cycles randomly through ME 497 clips; always muted on main page. */}
         <motion.div
           style={{ opacity: videoOp, scale: videoScale }}
-          className="relative w-[84%] max-w-[820px] md:w-[64%]"
+          className="relative aspect-video w-[62%] max-w-[800px] overflow-hidden border-2 border-bg"
         >
-          <div className="relative aspect-video w-full overflow-hidden border-2 border-bg bg-bg">
-            <video
-              key={activeClip.src}
-              className={`absolute inset-0 h-full w-full ${
-                activeClip.portrait ? 'object-contain' : 'object-cover'
-              }`}
-              src={activeClip.src}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-            />
-            {/* Halftone fallback shown through transparent areas while the clip loads */}
-            <div
-              className="absolute inset-0 -z-10"
-              style={{
-                backgroundColor: '#c2c2b8',
-                backgroundImage:
-                  'radial-gradient(#070709 42%, transparent 44%), radial-gradient(#070709 30%, transparent 32%)',
-                backgroundSize: '5px 5px, 11px 11px',
-                backgroundPosition: '0 0, 2px 2px',
-                imageRendering: 'pixelated',
-              }}
-            />
-            <div className="pointer-events-none absolute left-3 bottom-3 bg-bg/75 px-2 py-0.5 font-mono text-[9px] tracking-[0.3em] text-hud">
-              {activeClip.caption}
-            </div>
-          </div>
-
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-1.5">
-              {ME497_CLIPS.map((c, idx) => {
-                const active = idx === activeIdx;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setActiveIdx(idx)}
-                    className={`border px-2.5 py-1 font-mono text-[10px] tracking-[0.22em] transition ${
-                      active
-                        ? 'border-bg bg-bg text-hud'
-                        : 'border-bg/60 bg-transparent text-bg hover:bg-bg/15'
-                    }`}
-                  >
-                    {c.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
-            <span className="font-mono text-[9px] tracking-[0.25em] text-bg/80">
-              {activeIdx + 1} / {ME497_CLIPS.length} CLIPS
-            </span>
+          <video
+            ref={videoRef}
+            key={activeClip.src}
+            className={`absolute inset-0 h-full w-full ${
+              activeClip.portrait ? 'object-contain bg-black' : 'object-cover'
+            }`}
+            src={activeClip.src}
+            autoPlay
+            muted
+            playsInline
+            preload="auto"
+            onEnded={advanceClip}
+          />
+          {/* Halftone fallback shown through transparent areas while the clip loads */}
+          <div
+            className="absolute inset-0 -z-10"
+            style={{
+              backgroundColor: '#c2c2b8',
+              backgroundImage:
+                'radial-gradient(#070709 42%, transparent 44%), radial-gradient(#070709 30%, transparent 32%)',
+              backgroundSize: '5px 5px, 11px 11px',
+              backgroundPosition: '0 0, 2px 2px',
+              imageRendering: 'pixelated',
+            }}
+          />
+          <div className="pointer-events-none absolute left-3 bottom-3 bg-bg/75 px-2 py-0.5 font-mono text-[9px] tracking-[0.3em] text-hud">
+            {activeClip.caption}
           </div>
         </motion.div>
 
