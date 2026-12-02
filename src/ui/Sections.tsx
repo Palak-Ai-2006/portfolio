@@ -64,9 +64,9 @@ function StatementSection() {
             <span>MISSION BRIEF · 001</span>
           </div>
           <h2 className="font-display text-4xl font-black leading-[0.95] tracking-tight text-ink md:text-5xl lg:text-6xl">
-            I give <span className="text-hud">shape</span><br />
-            to things that move,<br />
-            see, and think.
+            I design <span className="text-hud">systems</span><br />
+            that watch, reason,<br />
+            and know when to help.
           </h2>
           <p className="font-mono text-sm leading-relaxed text-ink/80 md:text-[15px]">
             I'm a CS student at Penn State in the Schreyer Honors College, working on
